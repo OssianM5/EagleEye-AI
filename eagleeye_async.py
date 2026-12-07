@@ -165,20 +165,6 @@ try:
 
         if key == ord("q"):
             break
-
-        if PROFILE:
-            acc["read"] += t1 - t0
-            acc["pre"] += t2 - t1
-            acc["render"] += t3 - t2
-            acc["wait"] += t4 - t3
-            acc["post"] += t5 - t4
-            n_frames += 1
-            if t5 - t_report >= 2.0:
-                print("avg ms/frame: " + " | ".join(
-                    f"{k} {1000 * v / n_frames:.1f}" for k, v in acc.items()))
-                acc = {k: 0.0 for k in acc}
-                n_frames = 0
-                t_report = t5
 finally:
     cap.release()
     cv2.destroyAllWindows()
