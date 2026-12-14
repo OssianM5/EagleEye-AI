@@ -6,7 +6,7 @@ import numpy as np
 from pynq_dpu import DpuOverlay
 
 # --- CONFIGURATION ---
-CAM_INDEX = 0
+CAM_INDEX = 1
 FRAME_W, FRAME_H = 640, 480
 ALPHA = 0.15          # Smooth tracking speed
 BLUR_SCALE = 0.2      # Fast downscale factor for background blur

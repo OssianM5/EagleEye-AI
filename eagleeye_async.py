@@ -5,15 +5,15 @@ import numpy as np
 from pynq_dpu import DpuOverlay
 
 # --- CONFIGURATION ---
-CAM_INDEX = 0
-FRAME_W, FRAME_H = 640, 480
+CAM_INDEX = 1
+FRAME_W, FRAME_H = 440, 400
 ALPHA = 0.15          # Smooth tracking speed
 BLUR_SCALE = 0.2      # Fast downscale factor for background blur
 CONF_THRESH = 0.65    # Minimum face confidence
 NMS_THRESH = 0.3      # Non-Maximum Suppression threshold
 MAX_CANDIDATES = 200  # Keep only the best N cells before NMS
 MODEL_PATH = "densebox_320_320.xmodel"
-PROFILE = True        # Print average time per stage every 2 seconds
+PROFILE = False       # Print average time per stage every 2 seconds
 
 # 1. Load DPU
 overlay = DpuOverlay("dpu.bit")
@@ -137,9 +137,15 @@ try:
         fx2 = fx1 + focus_w
         fy2 = fy1 + focus_h
 
-        small = cv2.resize(frame, (0, 0), fx=BLUR_SCALE, fy=BLUR_SCALE)
-        blurred_small = cv2.GaussianBlur(small, (15, 15), 0)
-        output = cv2.resize(blurred_small, (w, h), interpolation=cv2.INTER_LINEAR)
+#        small = cv2.resize(frame, (0, 0), fx=BLUR_SCALE, fy=BLUR_SCALE)
+#        blurred_small = cv2.GaussianBlur(small, (15, 15), 0)
+#        output = cv2.resize(blurred_small, (w, h), interpolation=cv2.INTER_LINEAR)
+#        output[fy1:fy2, fx1:fx2] = frame[fy1:fy2, fx1:fx2]
+        # Create a blank black canvas
+        output = np.zeros((h, w, 3), dtype=np.uint8)
+        
+        # Copy only the sharp focus window from 
+        #the original frame onto the canvas
         output[fy1:fy2, fx1:fx2] = frame[fy1:fy2, fx1:fx2]
 
         cv2.rectangle(output, (fx1, fy1), (fx2, fy2), (0, 255, 0), 2)
@@ -162,8 +168,7 @@ try:
         t4 = time.time()
         face = postprocess(w, h)
         t5 = time.time()
-
-        if key == ord("q"):
+       	if key == ord("q"):
             break
 finally:
     cap.release()
